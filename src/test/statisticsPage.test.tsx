@@ -37,9 +37,15 @@ const renderPage = () =>
     </MemoryRouter>
   );
 
+/** De filters, grafieken en records staan op het tabblad "Oefeningen". */
+const openOefeningen = () => fireEvent.mouseDown(screen.getByRole("tab", { name: "Oefeningen" }), { button: 0 });
 const section = (name: RegExp | string) => screen.getByRole("region", { name });
 const kpi = (label: string) => within(screen.getByRole("region", { name: "Samenvatting" })).getByText(label).parentElement as HTMLElement;
-const ready = () => screen.findByRole("region", { name: "Samenvatting" });
+const ready = async () => {
+  await screen.findByRole("tab", { name: "Oefeningen" });
+  openOefeningen();
+  return screen.findByRole("region", { name: "Samenvatting" });
+};
 const select = (label: string) => screen.getByLabelText(label);
 const COUNT_TABS = "Indeling van het aantal trainingen";
 const VOLUME_TABS = "Indeling van het trainingsvolume";
@@ -70,6 +76,7 @@ describe("lege en gedeeltelijke data", () => {
     expect(await screen.findByText(/niet alle workouts kunnen volledig meetellen/i)).toBeInTheDocument();
     expect(screen.getByText(/1 workout zonder geldige datum/)).toBeInTheDocument();
     expect(screen.getByText(/1 workout zonder setgegevens/)).toBeInTheDocument();
+    openOefeningen();
     // E (200 kg, zonder datum) mag nergens meetellen
     expect(kpi("Trainingen")).toHaveTextContent("5");
     expect(screen.queryByText(/200 kg/)).not.toBeInTheDocument();

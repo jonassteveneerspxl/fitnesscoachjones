@@ -6,10 +6,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/InfoTip";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChartCard } from "@/components/stats/ChartCard";
 import { MetricChart, MetricDatum } from "@/components/stats/MetricChart";
+import { MuscleSetsSection } from "@/components/stats/MuscleSetsSection";
+import { TrainingTypeSection } from "@/components/stats/TrainingTypeSection";
 import { RatingSection } from "@/components/stats/RatingSection";
 import { ratingStats } from "@/utils/rating";
 import { OverviewSection } from "@/components/stats/OverviewSection";
@@ -60,6 +62,7 @@ const Statistics = () => {
   const [countBy, setCountBy] = useState<Granularity>("week");
   const [volumeBy, setVolumeBy] = useState<VolumeGranularity>("session");
   const [exerciseQuery, setExerciseQuery] = useState("");
+  const [tab, setTab] = useState("overzicht");
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
 
   const built = useMemo(() => buildSessions(workouts), [workouts]);
@@ -92,6 +95,11 @@ const Statistics = () => {
   const recent = useMemo(() => recentRecords(built.sessions, today), [built.sessions, today]);
   const trends = useMemo(() => exerciseTrends(built.sessions, today), [built.sessions, today]);
   const summary = useMemo(() => summarize(sessions), [sessions]);
+  const selectExercise = (key: string) => {
+    setFilters((f) => ({ ...f, exerciseKey: key }));
+    setTab("oefeningen");
+    window.scrollTo?.({ top: 0 });
+  };
 
   const periodRange = useMemo(
     () => (filters.preset === "all" ? undefined : { from: range.from, to: range.to ?? today }),
@@ -195,6 +203,14 @@ const Statistics = () => {
           </Alert>
         )}
 
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="grid w-full grid-cols-3" aria-label="Onderdelen van de statistieken">
+            <TabsTrigger value="overzicht">Overzicht</TabsTrigger>
+            <TabsTrigger value="training">Per training</TabsTrigger>
+            <TabsTrigger value="oefeningen">Oefeningen</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overzicht" className="space-y-6">
         <RatingSection stats={ratings} />
 
         <OverviewSection
@@ -203,15 +219,10 @@ const Statistics = () => {
           records={recent}
           cardio={cardioWeeks}
           timed={timed}
-          onSelectExercise={(key) => setFilters({ ...filters, exerciseKey: key })}
+          onSelectExercise={selectExercise}
         />
 
-        <StatsFilters
-          value={filters}
-          onChange={setFilters}
-          exerciseOptions={exerciseOptions}
-          availableTypes={availableTypes}
-        />
+            <MuscleSetsSection sessions={built.sessions} todayKey={today} />
 
         {(quality.withoutDate > 0 || quality.withoutSetData > 0) && (
           <Alert>
@@ -235,6 +246,20 @@ const Statistics = () => {
             </AlertDescription>
           </Alert>
         )}
+
+          </TabsContent>
+
+          <TabsContent value="training">
+            <TrainingTypeSection sessions={built.sessions} todayKey={today} onSelectExercise={selectExercise} />
+          </TabsContent>
+
+          <TabsContent value="oefeningen" className="space-y-6">
+        <StatsFilters
+          value={filters}
+          onChange={setFilters}
+          exerciseOptions={exerciseOptions}
+          availableTypes={availableTypes}
+        />
 
         <section className="grid grid-cols-3 gap-3" aria-label="Samenvatting">
           {[
@@ -436,6 +461,8 @@ const Statistics = () => {
             <SessionHistoryList sessions={newestFirst} allSessions={built.sessions} />
           )}
         </CollapsibleSection>
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );

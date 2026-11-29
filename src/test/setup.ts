@@ -38,3 +38,6 @@ if (!Blob.prototype.text) {
     });
   };
 }
+
+// jsdom kent window.scrollTo niet; de app scrollt naar boven bij een tabwissel.
+window.scrollTo = () => undefined;
