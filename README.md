@@ -10,10 +10,11 @@ A fast, mobile-first workout tracker. Log strength, timed and cardio exercises, 
   <img src="docs/screenshots/training-loggen.png" width="24%" alt="Logging a workout" />
   <img src="docs/screenshots/geschiedenis.png" width="24%" alt="Workout history with ratings" />
   <img src="docs/screenshots/beoordeling.png" width="24%" alt="Post-workout rating screen" />
-  <img src="docs/screenshots/statistieken.png" width="24%" alt="Statistics with rating trend" />
+  <img src="docs/screenshots/kalender.png" width="24%" alt="Calendar of training days" />
 </p>
 <p>
-  <img src="docs/screenshots/kalender.png" width="24%" alt="Calendar with a rating per training day" />
+  <img src="docs/screenshots/statistieken.png" width="24%" alt="Statistics overview" />
+  <img src="docs/screenshots/statistieken-per-training.png" width="24%" alt="Progress per training type (Push, Pull, Legs)" />
 </p>
 
 *Screenshots use generated demo data.*
@@ -24,8 +25,8 @@ A fast, mobile-first workout tracker. Log strength, timed and cardio exercises, 
 - **Three kinds of exercises:** strength (weight × reps), timed holds such as planks or dead hangs (duration plus optional extra weight), and cardio (activity, distance, time, with pace or speed calculated for you). Custom exercises can be added in any of the three kinds.
 - **Cardio as warm-up or as a session:** the warm-up from your last workout is proposed again, so logging it takes one tap.
 - **Post-workout rating:** after saving, a "How did it go?" screen asks for a score from 1 to 10 with a face that changes as you slide. It can always be skipped, and a session can be rated later from the history.
-- **Statistics:** weekly comparison, personal records (with a clear explanation of what counts as a PR), estimated 1RM trends (Epley), volume, and the average rating per week plus its trend.
-- **Calendar:** monthly overview of training and rest days, with the rating of each day.
+- **Statistics in three tabs:** an overview (this week versus last, sets per muscle group, estimated 1RM trends, recent records, rating trend), progress per training type (Push, Pull, Legs, ...), and per-exercise analysis with filters, personal records and session comparisons.
+- **Calendar:** monthly overview of training days and rest days, with the workout type per day.
 - **Accounts:** Google or email sign-in. Every user only sees their own data.
 - **Offline-first:** Firestore persistence means logging works without a connection and syncs later.
 - **Data export** of your own workouts.
