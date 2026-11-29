@@ -210,7 +210,7 @@ const Statistics = () => {
             <TabsTrigger value="oefeningen">Oefeningen</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overzicht" className="space-y-6">
+          <TabsContent value="overzicht" className="space-y-6 mt-6">
         <OverviewSection
           weeks={weeks}
           trends={trends}
@@ -249,11 +249,11 @@ const Statistics = () => {
 
           </TabsContent>
 
-          <TabsContent value="training">
+          <TabsContent value="training" className="mt-6">
             <TrainingTypeSection sessions={built.sessions} todayKey={today} onSelectExercise={selectExercise} />
           </TabsContent>
 
-          <TabsContent value="oefeningen" className="space-y-6">
+          <TabsContent value="oefeningen" className="space-y-6 mt-6">
         <StatsFilters
           value={filters}
           onChange={setFilters}
