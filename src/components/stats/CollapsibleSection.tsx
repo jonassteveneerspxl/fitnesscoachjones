@@ -17,7 +17,7 @@ export function CollapsibleSection({ title, description, defaultOpen = false, ar
       <summary className="flex items-center justify-between gap-3 p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <div>
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
         <ChevronDown className="w-5 h-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>

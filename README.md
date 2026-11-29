@@ -28,6 +28,7 @@ A fast, mobile-first workout tracker. Log strength, timed and cardio exercises, 
 - **Statistics in three tabs:** an overview (this week versus last, sets per muscle group, estimated 1RM trends, recent records, rating trend), progress per training type (Push, Pull, Legs, ...), and per-exercise analysis with filters, personal records and session comparisons.
 - **Calendar:** monthly overview of training days and rest days, with the workout type per day.
 - **Accounts:** Google or email sign-in. Every user only sees their own data.
+- **Installable (PWA):** add it to the home screen on iPhone or Android and it opens full screen with its own icon. A service worker caches the app shell, so it also starts without a connection.
 - **Offline-first:** Firestore persistence means logging works without a connection and syncs later.
 - **Data export** of your own workouts.
 
@@ -40,6 +41,7 @@ A fast, mobile-first workout tracker. Log strength, timed and cardio exercises, 
 | Routing | React Router |
 | Backend | Firebase Authentication and Cloud Firestore |
 | Hosting | Vercel |
+| PWA | vite-plugin-pwa (Workbox) |
 | Testing | Vitest, Testing Library |
 
 ## Architecture notes

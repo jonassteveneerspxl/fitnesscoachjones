@@ -272,7 +272,7 @@ const Statistics = () => {
                 {k.label}
                 {"tip" in k && (
                   <InfoTip term="Volume">
-                    Gewicht × herhalingen, opgeteld over al je sets. Opwarmsets tellen niet mee.
+                    Gewicht × herhalingen, opgeteld over al je sets.
                   </InfoTip>
                 )}
               </p>
@@ -283,7 +283,7 @@ const Statistics = () => {
 
         <ChartCard
           title="Trainingen per periode"
-          description="Aantal opgeslagen trainingen. Meerdere trainingen op één dag tellen afzonderlijk; weken lopen van maandag tot zondag."
+          description="Aantal trainingen. Twee trainingen op één dag tellen apart."
           isEmpty={sessions.length === 0}
           emptyMessage="Geen workouts voor deze selectie."
           tableHeaders={[countBy === "week" ? "Week" : "Maand", "Trainingen"]}
@@ -302,7 +302,7 @@ const Statistics = () => {
 
         <ChartCard
           title="Trainingsvolume over tijd"
-          description="Volume = gewicht × herhalingen, opgeteld over alle sets (kg). Dit is iets anders dan het gewicht van één set."
+          description="Gewicht × herhalingen, opgeteld over al je sets."
           isEmpty={volumeData.length === 0}
           emptyMessage={volumeEmptyMessage}
           tableHeaders={[volumeBy === "session" ? "Training" : volumeBy === "week" ? "Week" : "Maand", "Volume (kg)"]}
@@ -331,8 +331,7 @@ const Statistics = () => {
               Progressie{selectedExercise ? `: ${selectedExercise.name}` : " per oefening"}
             </h2>
             <p className="text-xs text-muted-foreground">
-              Per sessie van de gekozen oefening. Gewicht = zwaarste set; herhalingen = totaal over alle sets; volume =
-              gewicht × herhalingen over alle sets.
+              Per sessie: zwaarste set, totaal aantal herhalingen en volume.
             </p>
           </div>
 
@@ -413,7 +412,7 @@ const Statistics = () => {
 
         <CollapsibleSection
           title="Persoonlijke records"
-          description="Binnen de gekozen filters. Zwaarste set: hoogste gewicht in één set. Beste set: hoogste gewicht × reps in één set. Oefeningvolume: hoogste totaal in één sessie."
+          description="Zwaarste set, beste set (gewicht × reps) en oefeningvolume, binnen je filters."
         >
           {records.length === 0 ? (
             <p className="text-sm text-muted-foreground py-6 text-center">Nog geen records in deze selectie.</p>
@@ -453,7 +452,7 @@ const Statistics = () => {
 
         <CollapsibleSection
           title="Historiek"
-          description="Eerdere sessies, nieuwste eerst. Open een sessie voor de sets en de vergelijking met de vorige keer."
+          description="Nieuwste eerst. Open een sessie voor de sets."
         >
           {newestFirst.length === 0 ? (
             <p className="text-sm text-muted-foreground py-6 text-center">Geen workouts voor deze selectie.</p>

@@ -613,7 +613,7 @@ function weekTotals(sessions: Session[], weekKey: string): WeekTotals {
   };
 }
 
-/** Totalen van de huidige ISO-week en de week ervoor. Opwarmsets tellen niet mee. */
+/** Totalen van de huidige ISO-week en de week ervoor. */
 export function compareWeeks(sessions: Session[], todayKey: string): WeekComparisonResult {
   const thisKey = toIsoWeekKey(todayKey);
   const lastKey = toIsoWeekKey(addDaysToDateKey(todayKey, -7));
@@ -677,7 +677,7 @@ export interface RecentRecord {
 
 /**
  * Nieuwe records (geschat 1RM) van de laatste `days` dagen, de nieuwste per oefening, nieuwste eerst.
- * De eerste registratie van een oefening is geen record. Opwarmsets tellen niet (die zitten niet in `sets`).
+ * De eerste registratie van een oefening is geen record.
  * Er wordt gerekend over de volledige geschiedenis, niet over een gefilterde selectie.
  */
 export function recentRecords(sessions: Session[], todayKey: string, days = 30): RecentRecord[] {

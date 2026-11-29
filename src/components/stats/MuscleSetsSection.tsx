@@ -20,7 +20,7 @@ export function MuscleSetsSection({ sessions, todayKey }: { sessions: Session[];
     <div className="p-4 rounded-2xl gradient-card border border-border space-y-3" data-testid="muscle-sets">
       <div>
         <h3 className="text-sm font-semibold text-foreground">Sets per spiergroep</h3>
-        <p className="text-xs text-muted-foreground">Deze week (balk) tegenover vorige week (streepje).</p>
+        <p className="text-sm text-muted-foreground">Deze week (balk) tegenover vorige week (streepje).</p>
       </div>
       <ul className="space-y-2">
         {rows.map((r) => (

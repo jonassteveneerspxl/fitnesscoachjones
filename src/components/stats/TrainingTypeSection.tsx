@@ -77,7 +77,7 @@ export function TrainingTypeSection({ sessions, todayKey, onSelectExercise }: Pr
       <div className="p-4 rounded-2xl gradient-card border border-border space-y-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">Vooruitgang in {trainingTypeLabel(type)}</h3>
-          <p className="text-xs text-muted-foreground">Geschat 1RM, laatste 8 weken: eerste tegenover laatste keer. Alleen oefeningen die je minstens 2 keer deed.</p>
+          <p className="text-sm text-muted-foreground">Geschat 1RM, laatste 8 weken. Alleen oefeningen die je minstens 2 keer deed.</p>
         </div>
         {trends.length === 0 ? (
           <p className="text-sm text-muted-foreground py-2">Nog te weinig data voor deze soort training.</p>
