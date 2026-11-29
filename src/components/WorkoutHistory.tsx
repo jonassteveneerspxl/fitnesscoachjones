@@ -44,12 +44,12 @@ export function WorkoutHistory({ workouts, onEdit, onRate, onDelete }: WorkoutHi
               setExpandedId(expandedId === workout.id ? null : workout.id)
             }
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="hidden sm:block p-2 rounded-lg bg-primary/20">
                 <Dumbbell className="w-4 h-4 text-primary" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <p className="font-semibold text-foreground whitespace-nowrap">
                     {workout.exercises.length} oefening
                     {workout.exercises.length !== 1 ? "en" : ""}
