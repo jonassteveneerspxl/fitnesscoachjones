@@ -16,12 +16,12 @@ interface Props {
 
 function Diff({ now, before, unit = "" }: { now: number; before: number; unit?: string }) {
   const d = Math.round((now - before) * 10) / 10;
-  if (d === 0) return <span className="text-xs text-muted-foreground">gelijk aan vorige week</span>;
+  if (d === 0) return <span className="text-sm text-muted-foreground">gelijk</span>;
   return (
-    <span className={`text-xs ${d > 0 ? "text-primary" : "text-muted-foreground"}`}>
+    <span className={`text-sm ${d > 0 ? "text-primary" : "text-muted-foreground"}`}>
       {d > 0 ? "+" : "−"}
       {Math.abs(d).toLocaleString("nl-BE")}
-      {unit} t.o.v. vorige week
+      {unit}
     </span>
   );
 }
@@ -35,7 +35,7 @@ export function OverviewSection({ weeks, trends, records, cardio, timed = [], on
     <section className="space-y-3" aria-label="Overzicht">
       <div>
         <h2 className="text-base font-semibold text-foreground">Deze week</h2>
-        <p className="text-xs text-muted-foreground">Opwarmsets tellen niet mee.</p>
+        <p className="text-sm text-muted-foreground">Met het verschil ten opzichte van vorige week.</p>
       </div>
       <div className="grid grid-cols-3 gap-3">
         {[
@@ -49,7 +49,7 @@ export function OverviewSection({ weeks, trends, records, cardio, timed = [], on
               {k.label === "Volume" && (
                 <InfoTip term="Volume">
                   Gewicht × herhalingen, opgeteld over al je sets. Het is een maat voor hoeveel werk je gedaan hebt.
-                  Opwarmsets tellen niet mee.
+                 
                 </InfoTip>
               )}
             </p>
@@ -69,8 +69,7 @@ export function OverviewSection({ weeks, trends, records, cardio, timed = [], on
             </InfoTip>
           </h3>
           <p className="text-xs text-muted-foreground">
-            Verandering van je geschatte 1RM (een schatting van je maximale gewicht voor 1 herhaling), eerste tegenover
-            laatste training. Alleen oefeningen die je minstens 2 keer deed.
+            Geschat 1RM, eerste tegenover laatste training. Alleen oefeningen die je minstens 2 keer deed.
           </p>
         </div>
         {trends.length === 0 ? (
@@ -112,7 +111,7 @@ export function OverviewSection({ weeks, trends, records, cardio, timed = [], on
               eerder. De allereerste keer dat je een oefening doet is geen PR.
             </InfoTip>
           </h3>
-          <p className="text-xs text-muted-foreground">Laatste 30 dagen.</p>
+          <p className="text-sm text-muted-foreground">Laatste 30 dagen.</p>
         </div>
         {records.length === 0 ? (
           <p className="text-sm text-muted-foreground py-2">Nog geen nieuwe records in de laatste 30 dagen.</p>
@@ -160,7 +159,7 @@ export function OverviewSection({ weeks, trends, records, cardio, timed = [], on
       {timed.length > 0 && (
         <div className="p-4 rounded-2xl gradient-card border border-border space-y-2" data-testid="timed-progress">
           <h3 className="text-sm font-semibold text-foreground">Tijdoefeningen</h3>
-          <p className="text-xs text-muted-foreground">Langste set van je laatste training, tegenover de keer daarvoor.</p>
+          <p className="text-sm text-muted-foreground">Langste set van je laatste training, tegenover de keer daarvoor.</p>
           <ul className="divide-y divide-border">
             {timed.slice(0, 6).map((t) => {
               const diff = t.previousSeconds === null ? null : t.lastSeconds - t.previousSeconds;

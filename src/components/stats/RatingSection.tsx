@@ -16,7 +16,7 @@ export function RatingSection({ stats }: { stats: RatingStats }) {
     <div className="p-4 rounded-2xl gradient-card border border-border space-y-3" data-testid="rating-section">
       <div>
         <h3 className="text-sm font-semibold text-foreground">Hoe gingen je trainingen?</h3>
-        <p className="text-xs text-muted-foreground">Je eigen cijfers, 1 (zware dag) tot 10 (topdag).</p>
+        <p className="text-sm text-muted-foreground">Je eigen cijfers, 1 (zware dag) tot 10 (topdag).</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {[
