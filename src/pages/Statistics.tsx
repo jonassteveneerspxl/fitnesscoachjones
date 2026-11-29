@@ -211,8 +211,6 @@ const Statistics = () => {
           </TabsList>
 
           <TabsContent value="overzicht" className="space-y-6">
-        <RatingSection stats={ratings} />
-
         <OverviewSection
           weeks={weeks}
           trends={trends}
@@ -223,6 +221,8 @@ const Statistics = () => {
         />
 
             <MuscleSetsSection sessions={built.sessions} todayKey={today} />
+
+            <RatingSection stats={ratings} />
 
         {(quality.withoutDate > 0 || quality.withoutSetData > 0) && (
           <Alert>
