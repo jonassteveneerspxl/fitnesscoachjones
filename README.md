@@ -4,6 +4,20 @@ A fast, mobile-first workout tracker. Log strength, timed and cardio exercises, 
 
 **Live demo:** https://fitnesscoachjones.vercel.app/ (the interface is in Dutch)
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/training-loggen.png" width="24%" alt="Logging a workout" />
+  <img src="docs/screenshots/geschiedenis.png" width="24%" alt="Workout history with ratings" />
+  <img src="docs/screenshots/beoordeling.png" width="24%" alt="Post-workout rating screen" />
+  <img src="docs/screenshots/statistieken.png" width="24%" alt="Statistics with rating trend" />
+</p>
+<p>
+  <img src="docs/screenshots/kalender.png" width="24%" alt="Calendar with a rating per training day" />
+</p>
+
+*Screenshots use generated demo data.*
+
 ## Features
 
 - **Fast workout logging:** pick an exercise, enter weight × reps per set, and see your previous performance right in the form. Unsaved drafts survive a page reload.
