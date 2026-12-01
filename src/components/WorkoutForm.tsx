@@ -449,6 +449,21 @@ export function WorkoutForm({
       return;
     }
 
+    // Een oefening waarvan alle sets nog "voorstel van vorige keer" zijn, zou stilzwijgend wegvallen (ook als er
+    // bv. wel een bevestigde cardio is). Dan vragen we eerst om af te vinken, aan te passen of te verwijderen.
+    const unconfirmed = exercises.filter((ex) => {
+      const kind = exerciseKindOf(ex);
+      if (kind === "cardio" || !ex.exercise.trim()) return false;
+      const valid = (s: FormSet) => (kind === "time" ? isTimeSetValid(s) : isValidSet(s));
+      return !ex.sets.some((s) => s.done !== false && valid(s)) && ex.sets.some((s) => s.done === false && valid(s));
+    });
+    if (unconfirmed.length > 0) {
+      toast.error(
+        `Vink de sets af die je gedaan hebt, of pas ze aan, om op te slaan: ${unconfirmed.map((ex) => ex.exercise).join(", ")}.`
+      );
+      return;
+    }
+
     const validExercises: ExerciseLog[] = exercises
       .filter((ex) => exerciseKindOf(ex) === "cardio" || ex.exercise.trim())
       .map((ex): ExerciseLog => {
