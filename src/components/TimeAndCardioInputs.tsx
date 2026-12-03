@@ -1,4 +1,4 @@
-import { Check, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,27 +21,17 @@ export function TimeSetsEditor({ sets, onChange }: TimeSetsProps) {
     <div className="space-y-2">
       <Label className="text-sm text-muted-foreground">Sets (tijd vasthouden)</Label>
       {sets.map((set, i) => {
-        const done = set.done !== false;
         return (
           <div key={i} className="flex items-center gap-2">
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={done}
-              aria-label={`Set ${i + 1} afvinken`}
-              onClick={() => update(i, { done: !done })}
-              className={`h-9 w-9 shrink-0 rounded-full border text-sm flex items-center justify-center ${
-                done ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground"
-              }`}
-            >
-              {done ? <Check className="w-4 h-4" /> : i + 1}
-            </button>
+            <span className="h-9 w-9 shrink-0 rounded-full text-xs font-medium flex items-center justify-center bg-muted text-muted-foreground" aria-hidden>
+              {i + 1}
+            </span>
             <Input
               inputMode="text"
               placeholder="Tijd (1:00 of sec)"
               aria-label={`Tijd set ${i + 1}`}
               value={set.duration ?? ""}
-              onChange={(e) => update(i, { duration: e.target.value, done: true })}
+              onChange={(e) => update(i, { duration: e.target.value })}
             />
             <Input
               type="number"
@@ -52,7 +42,7 @@ export function TimeSetsEditor({ sets, onChange }: TimeSetsProps) {
               aria-label={`Extra gewicht set ${i + 1}`}
               className="w-24"
               value={set.weight}
-              onChange={(e) => update(i, { weight: e.target.value, done: true })}
+              onChange={(e) => update(i, { weight: e.target.value })}
             />
             {sets.length > 1 && (
               <button

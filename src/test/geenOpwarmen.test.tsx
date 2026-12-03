@@ -22,14 +22,13 @@ describe("geen opwarmsets en geen rusttimer meer", () => {
     expect(getBest1RMFromSets(sets)).toBeGreaterThan(110);
   });
 
-  it("het formulier heeft geen opwarmknop en toont na afvinken geen timer", () => {
+  it("het formulier heeft geen opwarmknop en toont geen timer", () => {
     const prev = makeWorkout({ id: "p", startedAt: "2026-10-13T10:00:00.000Z", exercises: [makeExercise("Bench Press", [[40, 10], [100, 5]])] });
     render(<WorkoutForm onSubmit={vi.fn()} history={[prev]} />);
     fireEvent.change(screen.getByLabelText("Oefening"), { target: { value: "Bench Press" } });
     expect(screen.queryByRole("button", { name: /^opwarmen$/i })).toBeNull();
     expect(screen.queryByText(/lichte sets/i)).toBeNull();
-    const ticks = screen.getAllByRole("checkbox");
-    fireEvent.click(ticks[0]);
+    fireEvent.change(screen.getAllByPlaceholderText("Reps")[0], { target: { value: "8" } });
     expect(screen.queryByRole("timer")).toBeNull();
     expect(screen.queryByText(/rust/i)).toBeNull();
   });

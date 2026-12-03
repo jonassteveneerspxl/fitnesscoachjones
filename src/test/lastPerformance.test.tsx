@@ -58,17 +58,13 @@ describe("vorige keer in het formulier", () => {
     const hint = screen.getByTestId("last-performance").textContent ?? "";
     expect(hint).toContain("40 kg × 10");
     expect(hint).toContain("1.080 kg");
-    // Voorgestelde sets zijn nog niet gedaan: pas na afvinken tellen ze mee.
-    expect(hint).not.toContain("Nu:");
-    [1, 2, 3].forEach((n) => fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(`set ${n} afvinken`, "i") })));
-    expect(screen.getByTestId("last-performance").textContent).toContain("gelijk aan vorige keer");
+    // De voorgevulde sets tellen meteen mee.
+    expect(hint).toContain("gelijk aan vorige keer");
   });
 
   it("laat zien hoeveel je boven of onder vorige keer zit terwijl je invult", () => {
     render(<WorkoutForm onSubmit={vi.fn()} history={[newer]} />);
     pick("Skull Crushers");
-    fireEvent.click(screen.getByRole("checkbox", { name: /set 1 afvinken/i }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /set 2 afvinken/i }));
     fireEvent.change(screen.getAllByPlaceholderText("Reps")[2], { target: { value: "10" } });
     expect(screen.getByTestId("last-performance").textContent).toContain("+80 kg boven vorige keer");
     fireEvent.change(screen.getAllByPlaceholderText("Reps")[2], { target: { value: "5" } });
@@ -131,57 +127,49 @@ describe("vorige keer per set", () => {
   });
 });
 
-describe("sets afvinken", () => {
+describe("voorgevulde sets", () => {
   const onSubmit = vi.fn().mockResolvedValue(true);
   beforeEach(() => {
     localStorage.clear();
     onSubmit.mockClear();
   });
   const save = () => fireEvent.click(screen.getByRole("button", { name: /training opslaan/i }));
-  const check = (n: number) => screen.getByRole("checkbox", { name: new RegExp(`set ${n} `, "i") });
 
-  it("voorgestelde sets staan uit en worden niet opgeslagen zolang je ze niet afvinkt", async () => {
+  it("sets van vorige keer worden opgeslagen zoals ze er staan, genummerd vanaf 1", async () => {
     render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
     pick("Skull Crushers");
-    expect(check(1).getAttribute("aria-checked")).toBe("false");
-    save();
-    await new Promise((r) => setTimeout(r, 50));
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("slaat alleen de afgevinkte sets op, genummerd vanaf 1", async () => {
-    render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
-    pick("Skull Crushers");
-    fireEvent.click(check(1));
-    fireEvent.click(check(3));
-    expect(check(1).getAttribute("aria-checked")).toBe("true");
     save();
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    const sets = onSubmit.mock.calls[0][0][0].sets;
-    expect(sets).toEqual([
+    expect(onSubmit.mock.calls[0][0][0].sets).toEqual([
+      { setNumber: 1, weight: 40, reps: 10 },
+      { setNumber: 2, weight: 40, reps: 9 },
+      { setNumber: 3, weight: 40, reps: 8 },
+    ]);
+  });
+
+  it("een set die je niet deed verwijder je; de rest wordt opgeslagen en opnieuw genummerd", async () => {
+    render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
+    pick("Skull Crushers");
+    fireEvent.click(screen.getByRole("button", { name: /set 2 verwijderen/i }));
+    save();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0][0].sets).toEqual([
       { setNumber: 1, weight: 40, reps: 10 },
       { setNumber: 2, weight: 40, reps: 8 },
     ]);
   });
 
-  it("zelf iets aanpassen telt als gedaan; opnieuw tikken zet de set weer uit", async () => {
+  it("een nieuwe oefening kiezen vervangt onaangeraakte voorgevulde sets, maar nooit wat je zelf aanpaste", () => {
     render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
     pick("Skull Crushers");
-    fireEvent.change(screen.getAllByPlaceholderText("Reps")[0], { target: { value: "12" } });
-    expect(check(1).getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(check(1));
-    expect(check(1).getAttribute("aria-checked")).toBe("false");
-  });
-
-  it("een nieuwe oefening kiezen vervangt voorgestelde sets, maar nooit afgevinkte", () => {
-    render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
-    pick("Skull Crushers");
-    fireEvent.click(check(1));
     pick("Bench Press");
-    expect(values("Gewicht")).toEqual(["40", "40", "40"]);
+    expect(values("Gewicht")).not.toEqual(["40", "40", "40"]);
+    fireEvent.change(screen.getAllByPlaceholderText("Reps")[0], { target: { value: "12" } });
+    pick("Deadlift");
+    expect(values("Reps")[0]).toBe("12");
   });
 
-  it("sets zonder voorstel (zelf getypt) tellen direct mee, zoals voorheen", async () => {
+  it("sets zonder voorstel (zelf getypt) tellen direct mee", async () => {
     render(<WorkoutForm onSubmit={onSubmit} />);
     pick("Deadlift");
     fireEvent.change(screen.getAllByPlaceholderText("Gewicht")[0], { target: { value: "100" } });
@@ -191,13 +179,24 @@ describe("sets afvinken", () => {
     expect(onSubmit.mock.calls[0][0][0].sets).toEqual([{ setNumber: 1, weight: 100, reps: 5 }]);
   });
 
-  it("het concept onthoudt welke sets nog niet zijn afgevinkt", () => {
+  it("cardio bevestigd en voorgevulde krachtsets: alles wordt samen opgeslagen", async () => {
+    const warm = { exercise: "Wandelen", kind: "cardio" as const, cardio: { activity: "Wandelen", distanceKm: 0.8, durationSeconds: 600 }, sets: [], volume: 0, estimated1RM: 0 };
+    const push = makeWorkout({ id: "w", trainingType: "Push", startedAt: "2026-11-10T10:00:00.000Z", exercises: [warm, makeExercise("Bench Press", [[80, 5], [80, 5]])] });
+    render(<WorkoutForm onSubmit={onSubmit} history={[push]} />);
+    fireEvent.change(screen.getByLabelText("Trainingstype"), { target: { value: "Push" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gedaan" }));
+    pick("Bench Press");
+    save();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0].map((e: { exercise: string; sets: unknown[] }) => [e.exercise, e.sets.length])).toEqual([["Wandelen", 0], ["Bench Press", 2]]);
+  });
+
+  it("het concept bewaart de voorgevulde sets", () => {
     const a = render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
     pick("Skull Crushers");
-    fireEvent.click(check(2));
     a.unmount();
     render(<WorkoutForm onSubmit={onSubmit} history={[newer]} />);
-    expect([1, 2, 3].map((n) => check(n).getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
+    expect(values("Reps")).toEqual(["10", "9", "8"]);
   });
 });
 
@@ -218,13 +217,12 @@ describe("snelstart", () => {
     expect(findLastWorkout([], "Pull")).toBeNull();
   });
 
-  it("laadt de oefeningen van de laatste workout met de sets van vorige keer als voorstel", () => {
+  it("laadt de oefeningen van de laatste workout met de sets van vorige keer ingevuld", () => {
     render(<WorkoutForm onSubmit={vi.fn()} history={[pull]} />);
     fireEvent.change(screen.getByLabelText("Trainingstype"), { target: { value: "Pull" } });
     fireEvent.click(screen.getByRole("button", { name: /zelfde als vorige pull/i }));
     expect((screen.getByLabelText("Oefening") as HTMLInputElement).value).toBe("Barbell Row");
     expect(values("Gewicht")).toEqual(["60", "60"]);
-    expect(screen.getByRole("checkbox", { name: /set 1 afvinken/i }).getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByRole("button", { name: /zelfde als/i })).toBeNull();
   });
 
