@@ -20,13 +20,12 @@ export function draftKeyFor(uid?: string | null): string {
   return uid ? `${DRAFT_KEY}:${uid}` : DRAFT_KEY;
 }
 
-/** Kopieert alleen de bekende velden; `done` wordt alleen bewaard als ze iets afwijkends zeggen. */
+/** Kopieert alleen de bekende velden. */
 function copySet(s: DraftSet): DraftSet {
   return {
     weight: s.weight,
     reps: s.reps,
     ...(typeof s.duration === "string" && s.duration.length <= MAX_TEXT ? { duration: s.duration } : {}),
-    ...(s.done === false ? { done: false } : {}),
   };
 }
 
@@ -39,8 +38,6 @@ export interface DraftSet {
   reps: string;
   /** Tijdoefening: duur als tekst ("1:30" of seconden). */
   duration?: string;
-  /** Alleen `false` wordt bewaard: een voorgestelde set (vorige keer) die nog niet is afgevinkt. */
-  done?: boolean;
 }
 
 export interface DraftCardio {

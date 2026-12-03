@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, X, ChevronDown, ChevronUp, Dumbbell, Check } from "lucide-react";
+import { Plus, X, ChevronDown, ChevronUp, Dumbbell } from "lucide-react";
 import {
   ExerciseLog,
   SELECTABLE_TRAINING_TYPES,
@@ -84,11 +84,10 @@ interface WorkoutFormProps {
   history?: Workout[];
 }
 
-/** `done: false` = voorgesteld (vorige keer) maar nog niet afgevinkt; zulke sets worden niet opgeslagen. */
-type FormSet = { weight: string; reps: string; duration?: string; done?: false | true };
+type FormSet = { weight: string; reps: string; duration?: string };
 
 const setsFromLast = (last: LastPerformance): FormSet[] =>
-  last.sets.map((s) => ({ weight: String(s.weight), reps: String(s.reps), done: false as const }));
+  last.sets.map((s) => ({ weight: String(s.weight), reps: String(s.reps) }));
 
 const sameSets = (a: FormSet[], b: FormSet[]) =>
   a.length === b.length && a.every((s, i) => s.weight === b[i].weight && s.reps === b[i].reps);
@@ -224,10 +223,9 @@ export function WorkoutForm({
       workout.exercises.map((ex, index) => {
         const kind = exerciseKindOf(ex);
         if (kind !== "strength") {
-          // Tijd en cardio: zelfde oefening en soort; de tijden van vorige keer komen als voorstel (nog af te vinken).
+          // Tijd en cardio: zelfde oefening en soort; de tijden van vorige keer staan klaar om aan te passen.
           const f = formFromLogged(ex);
-          const sets = kind === "time" ? f.sets.map((st) => ({ ...st, done: false as const })) : f.sets;
-          return { exercise: ex.exercise, kind, cardio: f.cardio, ...(f.cardio ? { cardioDone: false } : {}), sets, notes: "", isExpanded: index === 0 };
+          return { exercise: ex.exercise, kind, cardio: f.cardio, ...(f.cardio ? { cardioDone: false } : {}), sets: f.sets, notes: "", isExpanded: index === 0 };
         }
         const last = lastFor(ex.exercise);
         return {
@@ -273,8 +271,7 @@ export function WorkoutForm({
     const lastOld = lastFor(current.exercise);
     const lastNew = lastFor(value);
     const untouched = !current.sets.some(isFilled);
-    const isOldPrefill =
-      !!lastOld && current.sets.every((st) => st.done === false) && sameSets(current.sets, setsFromLast(lastOld));
+    const isOldPrefill = !!lastOld && sameSets(current.sets, setsFromLast(lastOld));
     let sets = current.sets;
     if (lastNew && (untouched || isOldPrefill)) sets = setsFromLast(lastNew);
     else if (isOldPrefill) sets = [{ weight: "", reps: "" }];
@@ -338,15 +335,6 @@ export function WorkoutForm({
     }
   };
 
-  const toggleSetDone = (exerciseIndex: number, setIndex: number) => {
-    const updated = [...exercises];
-    const target = updated[exerciseIndex].sets[setIndex];
-    const nowDone = target.done === false;
-    target.done = nowDone ? true : false;
-    setExercises(updated);
-    // Een set afvinken start de rust. Alleen in een nieuwe workout, niet bij bewerken.
-  };
-
   const updateSet = (
     exerciseIndex: number,
     setIndex: number,
@@ -356,7 +344,6 @@ export function WorkoutForm({
     const updated = [...exercises];
     const target = updated[exerciseIndex].sets[setIndex];
     target[field] = value;
-    target.done = true; // zelf iets invullen of aanpassen telt als "gedaan"
     setExercises(updated);
   };
 
@@ -364,8 +351,7 @@ export function WorkoutForm({
     const last = lastFor(exercise.exercise);
     if (!last) return null;
     const day = describeWorkoutMoment(last.startedAt, last.timeZone)?.split(" · ")[0];
-    // Alleen afgevinkte of zelf ingevulde sets tellen mee; voorgestelde sets zijn nog niet gedaan.
-    const now = exercise.sets.filter((st) => st.done !== false).filter(isValidSet).reduce((sum, st) => sum + Number(st.weight) * Number(st.reps), 0);
+    const now = exercise.sets.filter(isValidSet).reduce((sum, st) => sum + Number(st.weight) * Number(st.reps), 0);
     const diff = now - last.volume;
     const lastSets = setsFromLast(last);
     return (
@@ -449,21 +435,6 @@ export function WorkoutForm({
       return;
     }
 
-    // Een oefening waarvan alle sets nog "voorstel van vorige keer" zijn, zou stilzwijgend wegvallen (ook als er
-    // bv. wel een bevestigde cardio is). Dan vragen we eerst om af te vinken, aan te passen of te verwijderen.
-    const unconfirmed = exercises.filter((ex) => {
-      const kind = exerciseKindOf(ex);
-      if (kind === "cardio" || !ex.exercise.trim()) return false;
-      const valid = (s: FormSet) => (kind === "time" ? isTimeSetValid(s) : isValidSet(s));
-      return !ex.sets.some((s) => s.done !== false && valid(s)) && ex.sets.some((s) => s.done === false && valid(s));
-    });
-    if (unconfirmed.length > 0) {
-      toast.error(
-        `Vink de sets af die je gedaan hebt, of pas ze aan, om op te slaan: ${unconfirmed.map((ex) => ex.exercise).join(", ")}.`
-      );
-      return;
-    }
-
     const validExercises: ExerciseLog[] = exercises
       .filter((ex) => exerciseKindOf(ex) === "cardio" || ex.exercise.trim())
       .map((ex): ExerciseLog => {
@@ -484,7 +455,7 @@ export function WorkoutForm({
           const timeSets = buildTimeSets(ex.sets);
           return { exercise: ex.exercise, kind, sets: timeSets, notes: ex.notes || undefined, volume: 0, estimated1RM: 0 };
         }
-        const validSets = ex.sets.filter((s) => s.done !== false).filter(isValidSet).map((s, index) => ({
+        const validSets = ex.sets.filter(isValidSet).map((s, index) => ({
           setNumber: index + 1,
           weight: Number(s.weight),
           reps: Number(s.reps),
@@ -501,9 +472,8 @@ export function WorkoutForm({
       .filter((ex) => (ex.kind === "cardio" ? !!ex.cardio : ex.sets.length > 0));
 
     if (validExercises.length === 0) {
-      if (exercises.some((ex) => ex.exercise.trim() && ex.sets.some((s) => s.done === false && (ex.kind === "time" ? isTimeSetValid(s) : isValidSet(s))))
-        || exercises.some((ex) => ex.cardioDone === false)) {
-        toast.error("Vink de sets af die je gedaan hebt, of pas ze aan, om op te slaan.");
+      if (exercises.some((ex) => ex.cardioDone === false)) {
+        toast.error("Bevestig de cardio met \"Gedaan\" of pas hem aan om op te slaan.");
       }
       return;
     }
@@ -708,24 +678,9 @@ export function WorkoutForm({
                 <Label className="text-sm text-muted-foreground">Sets</Label>
                 {exercise.sets.map((set, setIndex) => (
                   <div key={setIndex} className="flex items-center gap-2">
-                    {(() => {
-                      const checked = isValidSet(set) && set.done !== false;
-                      return (
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={checked}
-                          aria-label={`Set ${setIndex + 1} ${checked ? "afgevinkt" : "afvinken"}`}
-                          disabled={!isValidSet(set)}
-                          onClick={() => toggleSetDone(exIndex, setIndex)}
-                          className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-xs font-medium transition-colors disabled:opacity-60 ${
-                            checked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-primary/20"
-                          }`}
-                        >
-                          {checked ? <Check className="w-4 h-4" /> : setIndex + 1}
-                        </button>
-                      );
-                    })()}
+                    <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-xs font-medium bg-muted text-muted-foreground" aria-hidden>
+                      {setIndex + 1}
+                    </span>
                     <div className="flex-1">
                     <div className="grid grid-cols-2 gap-2">
                       <div className="relative">

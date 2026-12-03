@@ -5,7 +5,6 @@ import { parseDuration } from "@/utils/cardio";
 export interface TimeSetForm {
   weight: string;
   duration?: string;
-  done?: boolean;
 }
 
 export interface CardioForm {
@@ -29,10 +28,10 @@ export function isTimeSetValid(s: TimeSetForm): boolean {
   return Number.isFinite(w) && w >= 0;
 }
 
-/** Alleen afgevinkte, geldige sets; een leeg gewicht wordt 0. */
+/** Alleen geldige sets; een leeg gewicht wordt 0. */
 export function buildTimeSets(sets: TimeSetForm[]): SetData[] {
   return sets
-    .filter((s) => s.done !== false && isTimeSetValid(s))
+    .filter(isTimeSetValid)
     .map((s, i) => ({
       setNumber: i + 1,
       weight: s.weight.trim() === "" ? 0 : num(s.weight),
