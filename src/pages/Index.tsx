@@ -70,6 +70,12 @@ const Index = () => {
       toast.error(result.message ?? "Opslaan mislukt. Je workout staat nog in het formulier.");
       return false;
     }
+    const setCount = exercises.reduce((n, ex) => n + ex.sets.length, 0);
+    const cardioCount = exercises.filter((ex) => ex.kind === "cardio").length;
+    const parts = [`${exercises.length} oefening${exercises.length === 1 ? "" : "en"}`];
+    if (setCount > 0) parts.push(`${setCount} set${setCount === 1 ? "" : "s"}`);
+    if (cardioCount > 0) parts.push(`${cardioCount}× cardio`);
+    toast.success(`Training opgeslagen: ${parts.join(", ")}.`);
     setCoachResponse(response);
     setRatingTarget(newWorkout);
     return true;
