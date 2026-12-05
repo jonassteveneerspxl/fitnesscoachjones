@@ -41,7 +41,7 @@ import { clearDraft, draftKeyFor, loadDraft, saveDraft } from "@/utils/workoutDr
 import { useOptionalAuth } from "@/context/AuthContext";
 import { getBrowserStorage } from "@/utils/workoutStorage";
 import { LastPerformance, findLastPerformance, findLastWorkout, suggestNextTarget } from "@/utils/lastPerformance";
-import { describeWorkoutMoment } from "@/utils/dates";
+import { describeWorkoutMoment, getDeviceTimeZone, toDateKey } from "@/utils/dates";
 import { useExerciseCatalog } from "@/context/ExerciseCatalogContext";
 import { CardioEditor, TimeSetsEditor } from "@/components/TimeAndCardioInputs";
 import { exerciseKindOf, formatDuration } from "@/utils/cardio";
@@ -73,7 +73,8 @@ interface WorkoutFormProps {
   /** Geeft `false` terug (of een Promise daarvan) als opslaan mislukt: het formulier blijft dan gevuld. */
   onSubmit: (
     exercises: ExerciseLog[],
-    meta: { trainingType: TrainingType }
+    /** `date` (YYYY-MM-DD) alleen bij een nieuwe training: de dag waarop je getraind hebt. */
+    meta: { trainingType: TrainingType; date?: string }
   ) => void | boolean | Promise<void | boolean>;
   isLoading?: boolean;
   /** Bewerkmodus: vult het formulier met een bestaande workout. */
@@ -162,6 +163,8 @@ export function WorkoutForm({
         ? restoredDraft.exercises
         : [createEmptyExercise()]
   );
+  const todayKey = toDateKey(new Date(), getDeviceTimeZone());
+  const [workoutDate, setWorkoutDate] = useState(todayKey);
   const [trainingType, setTrainingType] = useState<TrainingType>(
     initialWorkout ? initialWorkout.trainingType : (restoredDraft?.trainingType ?? "Custom")
   );
@@ -481,7 +484,7 @@ export function WorkoutForm({
     setIsSubmitting(true);
     let saved: void | boolean = false;
     try {
-      saved = await onSubmit(validExercises, { trainingType });
+      saved = await onSubmit(validExercises, { trainingType, ...(isEditing ? {} : { date: workoutDate || todayKey }) });
     } finally {
       setIsSubmitting(false);
     }
@@ -490,6 +493,7 @@ export function WorkoutForm({
     if (saved !== false && !isEditing) {
       setExercises([createEmptyExercise()]);
       setTrainingType("Custom");
+      setWorkoutDate(todayKey);
       setDraftNoticeFrom(null);
       clearDraft(getBrowserStorage(), draftKey);
     }
@@ -565,6 +569,21 @@ export function WorkoutForm({
         </Button>
       )}
       {!isEditing && <WorkoutTemplateSelector onSelectTemplate={loadTemplate} />}
+
+      {/* Datum: standaard vandaag; kies een eerdere dag om een training achteraf te loggen. */}
+      {!isEditing && (
+        <div className="space-y-2">
+          <Label htmlFor="workout-date" className="text-sm text-muted-foreground">Datum</Label>
+          <Input
+            id="workout-date"
+            type="date"
+            value={workoutDate}
+            max={todayKey}
+            onChange={(e) => setWorkoutDate(e.target.value)}
+            className="bg-background border-border [color-scheme:dark]"
+          />
+        </div>
+      )}
 
       {/* Training type */}
       <div className="space-y-2">
