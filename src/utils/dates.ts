@@ -60,6 +60,24 @@ function parseDateKey(dateKey: string): { y: number; m: number; d: number } {
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** ISO-8601-weeksleutel (`YYYY-Www`, maandag = eerste dag) van een kalenderdag. */
+/**
+ * Een moment op de gekozen kalenderdag (in `timeZone`), op hetzelfde uur van de dag als `now`.
+ * Voor vandaag is dat gewoon `now`; een toekomstige dag of ongeldige datum geeft `now`.
+ */
+export function instantOnDate(dateKey: string, timeZone: string, now: Date): Date {
+  const today = toDateKey(now, timeZone);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || dateKey >= today) return now;
+  const [ty, tm, td] = today.split("-").map(Number);
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const days = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(y, m - 1, d)) / 86_400_000);
+  // Een dag is door zomertijd soms 23 of 25 uur: corrigeer met een uur heen of terug tot de dag klopt.
+  for (const shift of [0, 1, -1, 2, -2]) {
+    const candidate = new Date(now.getTime() - days * 86_400_000 + shift * 3_600_000);
+    if (toDateKey(candidate, timeZone) === dateKey) return candidate;
+  }
+  return now;
+}
+
 export function toIsoWeekKey(dateKey: string): string {
   const { y, m, d } = parseDateKey(dateKey);
   const date = new Date(Date.UTC(y, m - 1, d));

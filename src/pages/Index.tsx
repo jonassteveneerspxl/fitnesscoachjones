@@ -22,7 +22,7 @@ import { WelcomeCard } from "@/components/WelcomeCard";
 import { useOptionalAuth } from "@/context/AuthContext";
 import { useWorkoutLogs } from "@/hooks/useWorkoutLogs";
 import { generateCoachResponse } from "@/utils/fitnessCalculations";
-import { describeWorkoutMoment, getDeviceTimeZone } from "@/utils/dates";
+import { describeWorkoutMoment, getDeviceTimeZone, instantOnDate } from "@/utils/dates";
 import { generateId } from "@/utils/ids";
 import { CoachResponse, Workout, ExerciseLog, TrainingType } from "@/types/workout";
 import { History, Sparkles } from "lucide-react";
@@ -50,16 +50,17 @@ const Index = () => {
 
   const handleWorkoutSubmit = async (
     exercises: ExerciseLog[],
-    meta: { trainingType: TrainingType }
+    meta: { trainingType: TrainingType; date?: string }
   ): Promise<boolean> => {
     const response = generateCoachResponse(exercises, workouts);
-    const now = new Date();
+    const timeZone = getDeviceTimeZone();
+    const now = meta.date ? instantOnDate(meta.date, timeZone, new Date()) : new Date();
     const newWorkout: Workout = {
       id: generateId(),
       userId: auth?.user?.uid ?? "user-1", // met een account zet de repository dit sowieso op de uid
       date: now.toISOString(),
       startedAt: now.toISOString(),
-      timeZone: getDeviceTimeZone(),
+      timeZone,
       trainingType: meta.trainingType,
       exercises,
       totalVolume: response.totalVolume,
@@ -70,6 +71,12 @@ const Index = () => {
       toast.error(result.message ?? "Opslaan mislukt. Je workout staat nog in het formulier.");
       return false;
     }
+    const setCount = exercises.reduce((n, ex) => n + ex.sets.length, 0);
+    const cardioCount = exercises.filter((ex) => ex.kind === "cardio").length;
+    const parts = [`${exercises.length} oefening${exercises.length === 1 ? "" : "en"}`];
+    if (setCount > 0) parts.push(`${setCount} set${setCount === 1 ? "" : "s"}`);
+    if (cardioCount > 0) parts.push(`${cardioCount}× cardio`);
+    toast.success(`Training opgeslagen: ${parts.join(", ")}.`);
     setCoachResponse(response);
     setRatingTarget(newWorkout);
     return true;
