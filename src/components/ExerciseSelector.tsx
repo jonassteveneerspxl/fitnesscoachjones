@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Search, Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,9 @@ interface ExerciseSelectorProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** Opent de kiezer meteen (bv. na "Oefening toevoegen"); `onAutoOpenDone` meldt dat dit gebeurd is. */
+  autoOpen?: boolean;
+  onAutoOpenDone?: () => void;
 }
 
 /** Scrolbare lijst die de beschikbare hoogte opvult; native scrollen werkt het best met aanraking. */
@@ -51,8 +54,15 @@ export function ExerciseSelector({
   value,
   onChange,
   placeholder = "Selecteer oefening",
+  autoOpen = false,
+  onAutoOpenDone,
 }: ExerciseSelectorProps) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!autoOpen) return;
+    setOpen(true);
+    onAutoOpenDone?.();
+  }, [autoOpen, onAutoOpenDone]);
   useBackToClose(open, () => setOpen(false));
   const viewport = useVisualViewport(open);
   const isPhone = typeof window !== "undefined" && window.innerWidth < 640;
