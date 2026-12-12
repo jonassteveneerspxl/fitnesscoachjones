@@ -1,5 +1,5 @@
 import { Activity } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -184,17 +184,23 @@ export function WorkoutForm({
     clearDraft(getBrowserStorage(), draftKey);
   };
 
+  /** Rij waarvan de oefeningkiezer meteen opengaat (na "Oefening toevoegen"). */
+  const [pickerFor, setPickerFor] = useState<number | null>(null);
+  const clearPicker = useCallback(() => setPickerFor(null), []);
+
   const addExercise = () => {
     // Is de laatste oefening nog leeg, dan openen we die in plaats van nog een lege toe te voegen.
     const lastIdx = exercises.length - 1;
     const last = exercises[lastIdx];
     if (last && exerciseKindOf(last) !== "cardio" && !last.exercise.trim() && !last.notes.trim() && !last.sets.some(isFilled) && !last.sets.some(isTimeSetFilled)) {
       setExercises(exercises.map((ex, i) => ({ ...ex, isExpanded: i === lastIdx })));
+      setPickerFor(lastIdx);
       return;
     }
     // Collapse all other exercises
     const updated = exercises.map((ex) => ({ ...ex, isExpanded: false }));
     setExercises([...updated, createEmptyExercise()]);
+    setPickerFor(updated.length);
   };
 
   const loadTemplate = (template: WorkoutTemplate) => {
@@ -326,6 +332,9 @@ export function WorkoutForm({
       reps: "",
     });
     setExercises(updated);
+    // Naar het herhalingenveld van de nieuwe set, want het gewicht is al overgenomen.
+    const newIndex = updated[exerciseIndex].sets.length - 1;
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`[data-reps="${exerciseIndex}-${newIndex}"]`)?.focus());
   };
 
   const removeSet = (exerciseIndex: number, setIndex: number) => {
@@ -669,6 +678,8 @@ export function WorkoutForm({
                     value={exercise.exercise}
                     onChange={(value) => selectExercise(exIndex, value)}
                     placeholder="Selecteer oefening"
+                    autoOpen={pickerFor === exIndex}
+                    onAutoOpenDone={clearPicker}
                   />
                   {exerciseKindOf(exercise) === "strength" && renderLastPerformance(exIndex, exercise)}
                 </div>
@@ -730,6 +741,8 @@ export function WorkoutForm({
                             updateSet(exIndex, setIndex, "reps", e.target.value)
                           }
                           placeholder="Reps"
+                          data-reps={`${exIndex}-${setIndex}`}
+                          enterKeyHint="next"
                           className="bg-background border-border pr-10 text-sm"
                         />
                         <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
